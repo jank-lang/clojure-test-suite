@@ -58,19 +58,31 @@
   ;; is defined at the top level of this namespace, outside of the `deftest`.
   ;; The `defonce` forms that share a name take effect in load order, so
   ;; reading the var afterwards shows which of them won.
+  ;;
+  ;; A name that is deliberately defined more than once has all of its
+  ;; definitions gathered in one `when`. The ClojureScript analyzer reports a
+  ;; second top-level `def` of a name as `:redef-in-file`, but analyzes `if` and
+  ;; `when` branches with `*allow-redef*` bound to true, so the grouping tells
+  ;; the analyzer that the repetition is intended. It is needed here because a
+  ;; release build expands `defonce` to `def` (see the note above) and because
+  ;; CI compiles with `:warnings-as-errors true`, which makes that warning a
+  ;; build failure. The `when` always runs and so changes nothing about what is
+  ;; being tested, in any dialect.
 
   ;; The named var has no root value yet, so its expr supplies the root value.
   (defonce fresh :root-value)
 
   ;; The named var already has a root value, so the second expr is ignored.
-  (defonce already-bound :first-value)
-  (defonce already-bound :second-value)
+  (when true
+    (defonce already-bound :first-value)
+    (defonce already-bound :second-value))
 
   ;; The expr of an ignored `defonce` is unevaluated, so the counter is only
   ;; stepped by the first one.
   (def counter (atom 0))
-  (defonce counted (swap! counter inc))
-  (defonce counted (swap! counter inc))
+  (when true
+    (defonce counted (swap! counter inc))
+    (defonce counted (swap! counter inc)))
 
   ;; "No root value" and "a root value of nil (or false)" are different states,
   ;; and the docstring's condition is only about the first one. nil and false
@@ -83,30 +95,34 @@
   ;; that starts at 0, and the counter staying at 0 is what actually shows the
   ;; expr was unevaluated. The var's own value is asserted separately, only to
   ;; show that defonce left it nil rather than replacing it.
-  (def nil-rooted nil)
-  (def nil-rooted-evaluations (atom 0))
-  (defonce nil-rooted (swap! nil-rooted-evaluations inc))
-  (def false-rooted false)
-  (defonce false-rooted :not-used)
+  (when true
+    (def nil-rooted nil)
+    (def nil-rooted-evaluations (atom 0))
+    (defonce nil-rooted (swap! nil-rooted-evaluations inc))
+    (def false-rooted false)
+    (defonce false-rooted :not-used))
 
   ;; A `declare`d var has no root value, so `defonce` supplies one, and the
   ;; second `defonce` of it is ignored.
-  (declare declared-not-bound)
-  (defonce declared-not-bound :declared-value)
-  (defonce declared-not-bound :ignored-value)
+  (when true
+    (declare declared-not-bound)
+    (defonce declared-not-bound :declared-value)
+    (defonce declared-not-bound :ignored-value))
 
   ;; So does a `def` with no initializer: the var exists but has no root
   ;; value, so the `defonce` that follows it supplies one.
-  (def uninitialized)
-  (defonce uninitialized :defonce-value)
-  (defonce uninitialized :ignored-value)
+  (when true
+    (def uninitialized)
+    (defonce uninitialized :defonce-value)
+    (defonce uninitialized :ignored-value))
 
   ;; The same thing again, with the expr evaluating something, to show that it
   ;; runs for the first `defonce` and does not run for the second.
   (def uninitialized-evaluations (atom 0))
-  (def counted-only-once)
-  (defonce counted-only-once (swap! uninitialized-evaluations inc))
-  (defonce counted-only-once (swap! uninitialized-evaluations inc))
+  (when true
+    (def counted-only-once)
+    (defonce counted-only-once (swap! uninitialized-evaluations inc))
+    (defonce counted-only-once (swap! uninitialized-evaluations inc)))
 
   ;; The expr is evaluated where the `defonce` form appears, and the value it
   ;; produces becomes the root value of the var.
