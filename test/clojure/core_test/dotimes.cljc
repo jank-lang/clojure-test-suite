@@ -17,13 +17,15 @@
     (testing "returns nil"
       (is (nil? (dotimes [i 3] :side-effect)))
       (is (nil? (dotimes [i 3]))) ; empty body is allowed
-      (is (nil? (dotimes [i 0] (throw (ex-info "never runs" {}))))))
+      (is (nil? (dotimes [i 0] (throw (ex-info "never runs" {})))))
+      (is (nil? (dotimes [i -1] (throw (ex-info "never runs" {})))))
+      (is (nil? (dotimes [i -10] (throw (ex-info "never runs" {}))))))
 
     (testing "body runs n times with name bound to 0 through n-1"
       (are [expected n] (= expected
-                            (let [seen (atom [])]
-                              (dotimes [i n] (swap! seen conj i))
-                              @seen))
+                           (let [seen (atom [])]
+                             (dotimes [i n] (swap! seen conj i))
+                             @seen))
         [] 0
         [0] 1
         [0 1 2] 3
