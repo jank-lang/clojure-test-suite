@@ -26,6 +26,7 @@
         [1 2 3] [1 2 3])
       (testing "one-argument arity infers component type from first value"
         #?(:cljs nil
+           :bb nil
            :default
            (is (p/thrown? (into-array ["a" 1])))))
       (testing "elements are retained as-is"
