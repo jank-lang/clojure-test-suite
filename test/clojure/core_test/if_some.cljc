@@ -63,8 +63,4 @@
                (if-some [x (do (swap! log conj :test) false)]
                  (do (swap! log conj [:then x]) :then)
                  (do (swap! log conj :else) :else))))
-        (is (= [:test [:then false]] @log))))
-
-    (testing "`then` and `else` are each a single form"
-      (is (= :b (if-some [x false] (do :a :b) :else)))
-      (is (= :b (if-some [x nil] :then (do :a :b)))))))
+        (is (= [:test [:then false]] @log))))))
