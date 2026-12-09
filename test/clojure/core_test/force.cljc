@@ -10,7 +10,7 @@
   ;; If x is a Delay, returns the (possibly cached) value of its expression, else returns x
 
   (deftest test-force
-    (testing "non-Delay values are returned unchanged"
+    (testing "non-delay values are returned unchanged"
       (are [expected x] (= expected (force x))
         nil nil
         false false
@@ -22,13 +22,17 @@
       (let [x [1 2]]
         (is (identical? x (force x)))))
 
-    (testing "a Delay's value is returned and reused"
+    (testing "a delay's value is returned and reused"
       (let [calls (atom 0)
             delayed (delay (swap! calls inc))]
+        (is (= 0 @calls))
         (is (= 1 (force delayed)))
         (is (= 1 (force delayed)))
         (is (= 1 @calls))))
 
-    (testing "falsey Delay values are returned"
+    (testing "falsey delay values are returned"
       (is (nil? (force (delay nil))))
-      (is (false? (force (delay false)))))))
+      (is (false? (force (delay false)))))
+
+    (testing "exceptions thrown when forcing a delay are propagated"
+      (is (p/thrown? (force (delay (throw (ex-info "boom" {})))))))))
