@@ -1,12 +1,12 @@
 (ns clojure.core-test.vswap-bang
   (:require [clojure.test :refer [deftest is testing]]
-            [clojure.core-test.portability #?(:cljs :refer-macros :default :refer) [when-var-exists]]))
+            [clojure.core-test.portability :as p #?(:cljs :refer-macros :default :refer) [when-var-exists]]))
 
 (when-var-exists clojure.core/vswap!
 
   ;; DOCSTRING:
   ;; clojure.core/vswap!
-  ;; [_ _ vol f & args]
+  ;; [vol f & args]
   ;; Non-atomically swaps the value of the volatile as if:
   ;; (apply f current-value-of-vol args). Returns the value that
   ;; was swapped in.
@@ -36,4 +36,9 @@
         (vswap! v (fn [current]
                     (vswap! calls inc)
                     (inc current)))
-        (is (= 1 @calls))))))
+        (is (= 1 @calls))))
+
+    (testing "leaves the volatile unchanged when the function throws"
+      (let [v (volatile! 1)]
+        (is (p/thrown? (vswap! v (fn [_] (throw (ex-info "boom" {}))))))
+        (is (= 1 @v))))))
