@@ -90,6 +90,9 @@
               test-dir (fs/path "test" (-> fut-ns
                                            (str "-test")
                                            ns->path))
+              when-var-exists-fut (if (= fut-ns "clojure.core")
+                                    fut-sym
+                                    fut)
               test-filename (str (namespace-munge no-specials-sym) ".cljc")
               test-path (fs/path test-dir test-filename)
               deftest-name (str "test-" fut-sym)
@@ -111,5 +114,6 @@
                                     :test-filename test-filename
                                     :test-path test-path
                                     :deftest-name deftest-name
-                                    :docstring-comment docstring-comment})))))))
+                                    :docstring-comment docstring-comment
+                                    :when-var-exists-fut when-var-exists-fut})))))))
         (recur args)))))
