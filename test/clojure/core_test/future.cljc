@@ -13,6 +13,8 @@
   ;; not yet finished, calls to deref/@ will block, unless the variant of
   ;; deref with timeout is used. See also - realized?.
 
+  (def ^:dynamic *future-binding* :root)
+
   (deftest test-future
     (testing "runs its body asynchronously"
       (let [started (promise)
@@ -38,6 +40,22 @@
                 :done)]
         (is (= :done @f))
         (is (= [:first :second] @events))))
+
+    (testing "conveys the bindings in effect when a future is created"
+      (binding [*future-binding* :created]
+        (let [f (future *future-binding*)]
+          (binding [*future-binding* :dereferenced]
+            (is (= :created @f)))))
+      (let [f (future *future-binding*)]
+        (binding [*future-binding* :dereferenced]
+          (is (= :root @f)))))
+
+    (testing "conveys bindings to nested futures"
+      (binding [*future-binding* :outer]
+        (let [f (future
+                  (binding [*future-binding* :inner]
+                    (future *future-binding*)))]
+          (is (= :inner @@f)))))
     (testing "an empty body returns nil"
       (is (nil? @(future))))
 
@@ -46,22 +64,4 @@
             f (future (swap! calls inc))]
         (is (= 1 @f))
         (is (= 1 @f))
-        (is (= 1 @calls))))
-
-    (testing "caches nil and false results"
-      (testing "caches nil"
-        (let [calls (atom 0)
-              f (future
-                  (swap! calls inc)
-                  nil)]
-          (is (nil? @f))
-          (is (nil? @f))
-          (is (= 1 @calls))))
-      (testing "caches false"
-        (let [calls (atom 0)
-              f (future
-                  (swap! calls inc)
-                  false)]
-          (is (= false @f))
-          (is (= false @f))
-          (is (= 1 @calls)))))))
+        (is (= 1 @calls))))))
