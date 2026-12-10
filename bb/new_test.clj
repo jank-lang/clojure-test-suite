@@ -56,20 +56,23 @@
   found."
   [fut]
   (let [indent 2
-        indented-comment (str (str/join (repeat indent " ")) ";; ")]
+        indented-comment (str (str/join (repeat indent " ")) ";; ")
+        unable-to-locate (str indented-comment "DOCSTRING: unable to locate")]
     (if-let [fut-var (try (requiring-resolve fut)
                           (catch Exception _ nil))]
       (let [{:keys [arglists doc]} (meta fut-var)]
-        (str/join (System/lineSeparator)
-                  (concat [(str indented-comment "DOCSTRING:")]
-                          [(str indented-comment fut)]
-                          (map (fn [x]
-                                 (str indented-comment x))
-                               arglists)
-                          (map (fn [x]
-                                 (str indented-comment (str/triml x)))
-                               (str/split-lines doc)))))
-      (str indented-comment "DOCSTRING: unable to locate"))))
+        (if doc
+          (str/join (System/lineSeparator)
+                    (concat [(str indented-comment "DOCSTRING:")]
+                            [(str indented-comment fut)]
+                            (map (fn [x]
+                                   (str indented-comment x))
+                                 arglists)
+                            (map (fn [x]
+                                   (str indented-comment (str/triml x)))
+                                 (str/split-lines doc))))
+          unable-to-locate))
+      unable-to-locate)))
 
 (defn new-test
   "Create a new test file for the symbol which is the first command line argument."
