@@ -24,10 +24,12 @@
       (is (= #'test-resolve
              (resolve 'clojure.core-test.resolve/test-resolve))))
     (testing "resolves fully qualified class symbols"
-      #?(:cljs nil
+      #?(:clj (is (= java.lang.Exception
+                     (resolve 'java.lang.Exception)))
+         :bb (is (= java.lang.Exception
+                    (resolve 'java.lang.Exception)))
          :cljr (is (= System.Exception (resolve 'System.Exception)))
-         :default (is (= java.lang.Exception
-                         (resolve 'java.lang.Exception)))))
+         :default nil))                 ; most impls won't do this
 
     (testing "returns nil for unresolvable symbols"
       (is (nil? (resolve 'resolve-test-missing-symbol))))
